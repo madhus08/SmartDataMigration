@@ -4,6 +4,6 @@
     {
         public SourceConfiguration Source { get; set; }
         public DestinationConfiguration Destination { get; set; }
-        public List<EntityMapping> Entities = new();
+        public List<EntityMapping> Entities { get; set; } = new();
     }
 }
