@@ -9,7 +9,7 @@ namespace SmartDataMigration.Models
         public bool IsSuccess { get; set; }
         public string RecordId { get; set; }
         public string EntityName { get; set; }
-        public MigrationError MigrationError { get; set; }
+        public MigrationError? MigrationError { get; set; }
     }
     public class MigrationError
     {
