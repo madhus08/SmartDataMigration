@@ -1,11 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace SmartDataMigration.Configuration
+﻿namespace SmartDataMigration.Configuration
 {
     public class MigrationConfiguration
     {
-
+        public SourceConfiguration Source { get; set; }
+        public DestinationConfiguration Destination { get; set; }
+        public List<EntityMapping> Entities = new();
     }
 }

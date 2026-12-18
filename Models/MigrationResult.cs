@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace SmartDataMigration.Models
+﻿namespace SmartDataMigration.Models
 {
     public class MigrationResult
     {
@@ -14,7 +10,7 @@ namespace SmartDataMigration.Models
     public class MigrationError
     {
         public string ErrorMessage { get; set; }
-        public string StackTrace { get; set; }
-        public DateTime ErrorDateTime { get; set; }
+        public string? StackTrace { get; set; }
+        public DateTimeOffset ErrorDateTime { get; set; }
     }
 }
