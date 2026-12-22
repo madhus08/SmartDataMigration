@@ -3,7 +3,13 @@
     public class DestinationConfiguration
     {
         public JsonConfiguration? JsonFile { get; set; }
-        public string DestinationType { get; set; }
+        public Type DestinationType { get; set; }
        
+    }
+    public enum Type
+    {
+        JSON,
+        SQL,
+        RESTAPI
     }
 }
