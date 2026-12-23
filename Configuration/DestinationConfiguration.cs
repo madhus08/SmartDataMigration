@@ -3,11 +3,12 @@
     public class DestinationConfiguration
     {
         public JsonConfiguration? JsonFile { get; set; }
-        public Type DestinationType { get; set; }
+        public ConnectorType DestinationType { get; set; }
        
     }
-    public enum Type
+    public enum ConnectorType
     {
+        Unknown,
         JSON,
         SQL,
         RESTAPI

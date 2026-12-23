@@ -3,6 +3,6 @@
     public class SourceConfiguration
     {
         public JsonConfiguration? JsonFile { get; set; }
-        public Type SourceType { get; set; }
+        public ConnectorType SourceType { get; set; }
     }
 }
