@@ -4,7 +4,7 @@ namespace SmartDataMigration.Interfaces
 {
     public interface IDataSource
     {
-        IEnumerable<MigrationRecord> GetAllRecordFromSource();
+        IAsyncEnumerable<MigrationRecord> GetAllRecordFromSource();
         MigrationRecord GetRecordById(string recordId);
 
     }
