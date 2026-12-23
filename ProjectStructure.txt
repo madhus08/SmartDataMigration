@@ -1,0 +1,161 @@
+﻿SmartDataMigration
+│
+├── Configuration
+│   ├── DestinationConfiguration.cs
+│   ├── EntityMapping.cs
+│   ├── FieldMapping.cs
+│   ├── JsonConfiguration.cs
+│   ├── JsonSchemaConfiguration.cs
+│   ├── EntitySchemaDefinition.cs
+│   ├── FieldSchemaDefinition.cs
+│   ├── MigrationConfiguration.cs
+│   ├── RESTApiConfiguration.cs
+│   ├── SQLConfiguration.cs
+│   ├── SourceConfiguration.cs
+│   └── ValidationRule.cs
+│
+├── Data
+│   └── Destination
+│
+├── Interfaces
+│   ├── IDataDestination.cs
+│   ├── IDataSource.cs
+│   ├── IDataTransformer.cs
+│   └── IDataValidator.cs
+│
+├── Models
+│   ├── EntitySchema.cs
+│   ├── FieldSchema.cs
+│   ├── MigrationRecord.cs
+│   ├── MigrationResult.cs
+│   └── MigrationSummary.cs
+│
+├── Program.cs
+├── README.md
+├── SmartDataMigration.csproj
+├── SmartDataMigration.slnx
+├── .gitignore
+└── .gitattributes
+
+-- Configuration folder --
+This folder contains the settings that control how a migration runs. These are configuration definitions, not the actual migration logic.
+File	Purpose
+MigrationConfiguration.cs	Main configuration object. Combines source, destination, and entity mappings.
+SourceConfiguration.cs	Identifies the source connector type and its configuration.
+DestinationConfiguration.cs	Identifies the destination connector type and its configuration.
+JsonConfiguration.cs	Specifies where a JSON data file is located and how to read it.
+JsonSchemaConfiguration.cs	Specifies where the destination schema definition file is located.
+SQLConfiguration.cs	Holds SQL connection information.
+RESTApiConfiguration.cs	Intended to hold REST API connection settings. Currently empty.
+EntityMapping.cs	Maps a source entity to a destination entity.
+FieldMapping.cs	Maps individual source fields to destination fields.
+EntitySchemaDefinition.cs	Defines an entity's schema in the JSON configuration format.
+FieldSchemaDefinition.cs	Defines a field's name, data type, and nullability in the JSON configuration format.
+ValidationRule.cs	Currently empty. We don't need it for our initial fixed validation rules.
+How the configuration classes relate
+MigrationConfiguration
+
+Main configuration
+SourceConfiguration
+- SourceType
+- JsonFile
+
+DestinationConfiguration
+- DestinationType
+- JsonFile
+- JsonSchema (property still to be added)
+
+Entities: List of EntityMapping
+- SourceEntityName
+- DestinationEntityName
+- Fields: List of FieldMapping
+
+
+The distinction between the schema-related classes is important:
+- JsonSchemaConfiguration tells us where the schema file is.
+- EntitySchemaDefinition represents an entity described in that file.
+- FieldSchemaDefinition represents a field described in that file.
+- EntitySchema and FieldSchema (in Models) represent the schema after loading and resolving its data types.
+
+-- Models folder --
+Models represent the data that flows through the migration process.
+File	Purpose
+MigrationRecord.cs	Represents one record being migrated, including its entity name, record ID, and field values.
+MigrationResult.cs	Represents the outcome of migrating an individual record.
+MigrationSummary.cs	Holds overall migration statistics.
+EntitySchema.cs	Represents the schema of a destination entity at runtime.
+FieldSchema.cs	Represents an individual destination field at runtime.
+How the models relate
+MigrationRecord
+- RecordId
+- EntityName
+- Fields (Dictionary<string, object>)
+EntitySchema
+- EntityName
+- Fields (List<FieldSchema>)
+Each FieldSchema contains:
+- FieldName
+- DataType (Type)
+- IsNullable
+MigrationResult
+- IsSuccess
+- RecordId
+- EntityName
+- MigrationError
+MigrationError contains the error message, optional stack trace, and timestamp.
+
+MigrationSummary
+- IsMigrationSuccessful
+- TotalRecordsProcessed
+- TotalRecordsSuccessfullyMigrated
+- TotalRecordsFailed
+- TotalRecordsSkipped
+
+The distinction between MigrationResult and MigrationSummary is that one tracks an individual record, while the other tracks the entire migration.
+
+-- Interfaces folder --
+Interfaces define what the migration components must do, without specifying how they do it.
+File	Responsibility
+IDataSource.cs	Reads records from the source.
+IDataDestination.cs	Retrieves destination schemas and creates or updates records.
+IDataTransformer.cs	Transforms source records into destination-compatible records.
+IDataValidator.cs	Validates records against the destination schema.
+Current method responsibilities
+IDataSource
+- GetAllRecordFromSource() – retrieves records asynchronously as a stream.
+- GetRecordById() – retrieves an individual record by ID.
+IDataDestination
+- GetEntitySchemaAsync() – retrieves the destination entity schema.
+- CreateNewRecordAsync() – creates a new destination record.
+- UpdateRecordAsync() – updates an existing destination record.
+IDataTransformer
+
+- Transform() – applies field mappings and converts values according to the destination schema.
+
+IDataValidator
+
+- Validate() – checks a record against the destination schema and returns validation errors.
+
+These interfaces are important because they allow us to support different source and destination types without changing the migration engine.
+
+-- Data folder --
+Currently, you have:
+
+- Data/Destination
+
+This is where we'll eventually put the actual destination connector implementations.
+
+For example, a JSON destination implementation will implement IDataDestination. Later, SQL and REST API implementations can implement the same interface.
+
+We'll add the source implementations as well when we start implementing the connectors.
+
+-- Root-level files --
+File	Purpose
+Program.cs	Application entry point. Currently contains only the default Hello World statement.
+README.md	Project documentation. Currently only has the project title.
+SmartDataMigration.csproj	Defines the .NET project, target framework, nullable reference types, and implicit usings.
+SmartDataMigration.slnx	Solution file that references the project.
+.gitignore	Specifies files and folders Git should ignore.
+.gitattributes	Defines Git handling rules for different file types.
+Project currently targets .NET 10, with nullable reference types and implicit usings enabled.
+

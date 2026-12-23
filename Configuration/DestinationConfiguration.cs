@@ -4,7 +4,8 @@
     {
         public JsonConfiguration? JsonFile { get; set; }
         public ConnectorType DestinationType { get; set; }
-       
+        public JsonSchemaConfiguration? JsonSchema { get; set; }
+
     }
     public enum ConnectorType
     {
