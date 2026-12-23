@@ -1,5 +1,4 @@
 # SmartDataMigration
-# SmartDataMigration
 
 **A configuration-driven, extensible data migration framework built with C# and .NET 10.**
 
