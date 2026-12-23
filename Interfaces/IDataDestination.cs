@@ -4,7 +4,7 @@ namespace SmartDataMigration.Interfaces
 {
     public interface IDataDestination
     {
-        async Task CreateNewRecord(MigrationRecord newRecord);
-        async Task UpdateRecord(MigrationRecord updatedRecord, string recordId);
+        Task CreateNewRecord(MigrationRecord newRecord);
+        Task UpdateRecord(MigrationRecord updatedRecord, string recordId);
     }
 }
