@@ -8,67 +8,68 @@ namespace SmartDataMigration.Services
     {
         public async Task<List<EntitySchema>> LoadAsync(JsonSchemaConfiguration configuration)
         {
-            List<EntitySchema> entitySchemas = new();
-            using FileStream stream = File.OpenRead(configuration.FilePath);
-            using JsonDocument doc = await JsonDocument.ParseAsync(stream);
-            JsonElement rootElement = doc.RootElement;
-            if(rootElement.ValueKind != JsonValueKind.Object)
+            if (string.IsNullOrEmpty(configuration.FilePath))
             {
-                var deserialize = JsonSerializer.Deserialize<List<EntitySchema>>(rootElement.GetRawText());
-                if (deserialize is not null)
-                {
-                    entitySchemas.AddRange(deserialize);
-                }
+                throw new ArgumentException("File path cannot be null or empty.", nameof(configuration.FilePath));
             }
-            else
-            {
-                var deserialize = JsonSerializer.Deserialize<EntitySchema>(rootElement.GetRawText());
-                if (deserialize is not null)
-                {
-                    entitySchemas.Add(deserialize);
-                }
-            }
-            return entitySchemas;
+            using FileStream file = File.OpenRead(configuration.FilePath);
+            using JsonDocument document = await JsonDocument.ParseAsync(file);
+            JsonElement rootElement = document.RootElement;
 
-            //throw new NotImplementedException();
+            // If RootElement is configured, locate the entity array inside it.
+            if (!string.IsNullOrEmpty(configuration.RootElement))
+            {
+                if (rootElement.ValueKind != JsonValueKind.Object && !rootElement.TryGetProperty(configuration.RootElement, out JsonElement nestedElement))
+                {
+                    throw new InvalidDataException(
+                                   $"Root element '{configuration.RootElement}' was not found in the schema file.");
+                }
+            }
+
+            if (rootElement.ValueKind != JsonValueKind.Array)
+            {
+                throw new InvalidDataException(
+            "The schema must contain an array of entity definitions.");
+            }
+            // Deserialize into configuration models first.
+            List<EntitySchemaDefinition> definitions = JsonSerializer.Deserialize<List<EntitySchemaDefinition>>(rootElement.GetRawText())
+        ?? throw new InvalidDataException("Could not deserialize entity definitions.");
+
+            // Convert configuration models into runtime models.
+            List<EntitySchema> entitySchemas = definitions.Select(entity => new EntitySchema
+            {
+                EntityName = entity.EntityName,
+                Fields = entity.Fields.Select(field => new FieldSchema
+                {
+                    FieldName = field.FieldName,
+                    DataType = ResolveDataType(field.DataType),
+                    IsNullable = field.IsNullable
+                }).ToList()
+            }).ToList();
+            return entitySchemas;
         }
         private Type ResolveDataType(string dataType)
         {
-            if (dataType.GetType() == typeof(string))
+            switch(dataType)
             {
-                return typeof(string);
-            }
-            else if (dataType.GetType() == typeof(int))
-            {
-                return typeof(int);
-            }
-            else if (dataType.GetType() == typeof(long))
-            {
-                return typeof(long);
-            }
-            else if (dataType.GetType() == typeof(decimal))
-            {
-                return typeof(decimal);
-            }
-            else if (dataType.GetType() == typeof(double))
-            {
-                return typeof(double);
-            }
-            else if (dataType.GetType() == typeof(bool))
-            {
-                return typeof(bool);
-            }
-            else if (dataType.GetType() == typeof(DateTime))
-            {
-                return typeof(DateTime);
-            }
-            else if(dataType.GetType() == typeof(Guid))
-            {
-                return typeof(Guid);
-            }
-            else
-            {
-                throw new NotImplementedException($"Data type {dataType} is not supported.");
+                case "string":
+                    return typeof(string);
+                case "int":
+                    return typeof(int);
+                case "long":
+                    return typeof(long);
+                case "decimal":
+                    return typeof(decimal);
+                case "double":
+                    return typeof(double);
+                case "bool":
+                    return typeof(bool);
+                case "datetime":
+                    return typeof(DateTime);
+                case "guid":
+                    return typeof(Guid);
+                default:
+                    return typeof(object);
             }
         }
     }
