@@ -17,15 +17,17 @@ namespace SmartDataMigration.Services
             JsonElement rootElement = document.RootElement;
 
             // If RootElement is configured, locate the entity array inside it.
-            if (!string.IsNullOrEmpty(configuration.RootElement))
+            if (!string.IsNullOrWhiteSpace(configuration.RootElement))
             {
-                if (rootElement.ValueKind != JsonValueKind.Object && !rootElement.TryGetProperty(configuration.RootElement, out JsonElement nestedElement))
+                if (rootElement.ValueKind != JsonValueKind.Object ||
+                    !rootElement.TryGetProperty(configuration.RootElement, out JsonElement nestedElement))
                 {
                     throw new InvalidDataException(
-                                   $"Root element '{configuration.RootElement}' was not found in the schema file.");
+                        $"Root element '{configuration.RootElement}' was not found in the schema file.");
                 }
-            }
 
+                rootElement = nestedElement;
+            }
             if (rootElement.ValueKind != JsonValueKind.Array)
             {
                 throw new InvalidDataException(
@@ -50,7 +52,8 @@ namespace SmartDataMigration.Services
         }
         private Type ResolveDataType(string dataType)
         {
-            switch(dataType)
+            dataType = dataType.Trim().ToLowerInvariant();
+            switch (dataType)
             {
                 case "string":
                     return typeof(string);
@@ -69,7 +72,7 @@ namespace SmartDataMigration.Services
                 case "guid":
                     return typeof(Guid);
                 default:
-                    return typeof(object);
+                    throw new NotSupportedException($"Data type '{dataType}' is not supported.");
             }
         }
     }
