@@ -8,7 +8,7 @@ namespace SmartDataMigration.Services
     {
         public async Task<List<EntitySchema>> LoadAsync(JsonSchemaConfiguration configuration)
         {
-            if (string.IsNullOrEmpty(configuration.FilePath))
+            if (string.IsNullOrWhiteSpace(configuration.FilePath))
             {
                 throw new ArgumentException("File path cannot be null or empty.", nameof(configuration.FilePath));
             }
