@@ -75,5 +75,6 @@ namespace SmartDataMigration.Services
                     throw new NotSupportedException($"Data type '{dataType}' is not supported.");
             }
         }
+
     }
 }
